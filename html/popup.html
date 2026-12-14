@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="color-scheme" content="light dark">
+	<title>RU AI Guard</title>
+	<link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
+	<link rel="icon" type="image/png" sizes="48x48" href="../icons/icon-48.png">
+	<script src="../js/theme-early.js"></script>
+	<style>
+		:root {
+			color-scheme: light;
+			--bg: #ffffff;
+			--text: #222;
+			--border: #ddd;
+			--accent: #1565c0;
+		}
+
+		/* Тёмная тема: по системе (пока нет ручного выбора) либо принудительно */
+		@media (prefers-color-scheme: dark) {
+			:root:not([data-theme]) {
+				color-scheme: dark;
+				--bg: #1e1f22;
+				--text: #e8e8e8;
+				--border: #44464a;
+				--accent: #4d8fe0;
+			}
+		}
+
+		:root[data-theme="dark"] {
+			color-scheme: dark;
+			--bg: #1e1f22;
+			--text: #e8e8e8;
+			--border: #44464a;
+			--accent: #4d8fe0;
+		}
+
+		body {
+			min-width: 230px;
+			font: 13px sans-serif;
+			padding: 10px;
+			margin: 10px;
+			background: var(--bg);
+			color: var(--text);
+		}
+
+		header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			margin-bottom: 8px;
+		}
+
+		h1 {
+			font-size: 14px;
+			margin: 0;
+		}
+
+		#theme {
+			width: 30px;
+			height: 24px;
+			flex-shrink: 0;
+			padding: 2px 0;
+			font-size: 15px;
+			line-height: 1.2;
+			text-align: center;
+		}
+
+		label {
+			display: block;
+			margin: 4px 0;
+			cursor: pointer;
+			color: var(--text);
+		}
+
+		input[type="checkbox"],
+		input[type="radio"] {
+			accent-color: var(--accent);
+		}
+
+		hr {
+			border: 0;
+			border-top: 1px solid var(--border);
+			margin: 8px 0;
+		}
+
+		button {
+			width: 100%;
+			padding: 5px;
+			cursor: pointer;
+			background: var(--bg);
+			color: var(--text);
+			border: 1px solid var(--border);
+			border-radius: 6px;
+		}
+
+		button:hover {
+			border-color: var(--accent);
+		}
+	</style>
+</head>
+
+<body>
+	<header>
+		<h1>RU AI Guard</h1>
+		<button id="theme" type="button" title="Сменить тему">◐</button>
+	</header>
+
+	<label><input type="radio" name="mode" value="warn"> Предупреждать перед отправкой</label>
+	<label><input type="radio" name="mode" value="auto"> Заменять автоматически</label>
+	<label><input type="radio" name="mode" value="off"> Выключено</label>
+
+	<hr>
+
+	<button id="opts" type="button">Все настройки…</button>
+
+	<script src="../js/popup.js"></script>
+</body>
+
+</html>

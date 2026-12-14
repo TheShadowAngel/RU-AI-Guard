@@ -1,0 +1,104 @@
+.ghi-overlay {
+	position: fixed;
+	z-index: 2147483000;
+	pointer-events: none;
+	overflow: hidden;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	word-wrap: break-word;
+	color: transparent;
+}
+
+.ghi-inner {
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	word-wrap: break-word;
+}
+
+.ghi-hl {
+	border-bottom: 2px solid;
+	border-radius: 2px;
+}
+
+.ghi-t-ip {
+	background: rgba(0, 105, 192, .25);
+	border-color: #0069c0;
+}
+
+.ghi-t-phone {
+	background: rgba(255, 152, 0, .28);
+	border-color: #e65100;
+}
+
+.ghi-t-email {
+	background: rgba(0, 150, 136, .25);
+	border-color: #00897b;
+}
+
+.ghi-t-card {
+	background: rgba(229, 57, 53, .28);
+	border-color: #c62828;
+}
+
+.ghi-t-key {
+	background: rgba(229, 57, 53, .28);
+	border-color: #c62828;
+}
+
+.ghi-t-address {
+	background: rgba(123, 31, 162, .22);
+	border-color: #7b1fa2;
+}
+
+.ghi-t-name {
+	background: rgba(25, 118, 210, .25);
+	border-color: #1565c0;
+}
+
+.ghi-t-nameOnly {
+	background: rgba(230, 126, 34, .25);
+	border-color: #e67e22;
+}
+
+.ghi-t-custom {
+	background: rgba(46, 125, 50, .25);
+	border-color: #2e7d32;
+}
+
+.ghi-bar {
+	position: fixed;
+	left: 50%;
+	transform: translateX(-50%);
+	bottom: 16px;
+	z-index: 2147483600;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: #fff;
+	border: 1px solid #d0d0d0;
+	border-radius: 8px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+	padding: 10px 12px;
+	font: 13px -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+	color: #222;
+}
+
+.ghi-bar.ghi-ok {
+	background: #afa;
+}
+
+.ghi-bar.ghi-warn {
+	background: #faa;
+}
+
+.ghi-bar button {
+	background: #222;
+	border-color: #222;
+	color: #fff;
+}
+
+.ghi-bar button.ghi-primary {
+	background: #1565c0;
+	border-color: #1565c0;
+	color: #fff;
+}

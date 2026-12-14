@@ -1,0 +1,66 @@
+{
+	"manifest_version": 3,
+	"name": "RU AI Guard",
+	"version": "1.0",
+	"author": "Angel Lab",
+	"homepage_url": "https://mindandmagic.ru",
+	"developer": {
+		"name": "Angel Lab",
+		"url": "https://mindandmagic.ru"
+	},
+	"description": "Локально находит персональные данные в полях чата, подчёркивает их и маскирует перед отправкой.",
+	"permissions": [
+		"storage",
+		"menus"
+	],
+	"browser_specific_settings": {
+		"gecko": {
+			"id": "ai-guard@example.com",
+			"strict_min_version": "150.0",
+			"data_collection_permissions": {
+				"required": [
+					"none"
+				]
+			}
+		}
+	},
+	"background": {
+		"scripts": [
+			"js/background.js"
+		]
+	},
+	"content_scripts": [
+		{
+			"matches": [
+				"<all_urls>"
+			],
+			"js": [
+				"js/guard.js",
+				"js/content.js"
+			],
+			"css": [
+				"css/content.css"
+			],
+			"run_at": "document_idle",
+			"all_frames": true
+		}
+	],
+	"icons": {
+		"16": "icons/icon-16.png",
+		"32": "icons/icon-32.png",
+		"48": "icons/icon-48.png"
+	},
+	"action": {
+		"default_popup": "html/popup.html",
+		"default_title": "RU AI Guard",
+		"default_icon": {
+			"16": "icons/icon-16.png",
+			"32": "icons/icon-32.png",
+			"48": "icons/icon-48.png"
+		}
+	},
+	"options_ui": {
+		"page": "html/options.html",
+		"open_in_tab": true
+	}
+}

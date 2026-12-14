@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="color-scheme" content="light dark">
+	<title>RU AI Guard — настройки</title>
+	<link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
+	<link rel="icon" type="image/png" sizes="48x48" href="../icons/icon-48.png">
+	<script src="../js/theme-early.js"></script>
+	<style>
+		:root {
+			color-scheme: light;
+			--bg: #f5f6f8;
+			--panel: #ffffff;
+			--text: #222;
+			--muted: #666;
+			--border: #d0d0d0;
+			--accent: #1565c0;
+			--accent-text: #fff;
+			--danger: #c62828;
+		}
+
+		/* авто-режим: тёмная тема по системе, пока нет ручного выбора.
+		   ВАЖНО: значения переменных дублируются в блоке [data-theme="dark"] ниже.
+		   Менять только синхронно в обоих местах. */
+		@media (prefers-color-scheme: dark) {
+			:root:not([data-theme]) {
+				color-scheme: dark;
+				--bg: #1e1f22;
+				--panel: #2a2b2f;
+				--text: #e8e8e8;
+				--muted: #a0a0a0;
+				--border: #44464a;
+				--accent: #4d8fe0;
+				--accent-text: #0b1c33;
+				--danger: #ef5350;
+			}
+		}
+
+		/* ручной выбор «Тёмная» — значения синхронизированы с блоком выше */
+		:root[data-theme="dark"] {
+			color-scheme: dark;
+			--bg: #1e1f22;
+			--panel: #2a2b2f;
+			--text: #e8e8e8;
+			--muted: #a0a0a0;
+			--border: #44464a;
+			--accent: #4d8fe0;
+			--accent-text: #0b1c33;
+			--danger: #ef5350;
+		}
+
+		body {
+			margin: 16px auto;
+			max-width: 800px;
+			padding: 0 16px;
+			background: var(--bg);
+			color: var(--text);
+			font: 14px -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+		}
+
+		.head {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 16px;
+		}
+
+		.head h1 {
+			margin: 0;
+			font-size: 22px;
+			color: var(--text);
+		}
+
+		#theme {
+			flex-shrink: 0;
+			min-width: 120px;
+			font-size: 13px;
+			text-align: center;
+		}
+
+		.wrap,
+		main,
+		section {
+			background: var(--panel);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+		}
+
+		fieldset {
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 12px 16px;
+			margin: 0 0 16px;
+		}
+
+		legend {
+			padding: 0 6px;
+			color: var(--text);
+			font-weight: bold;
+		}
+
+		h1,
+		h2,
+		h3 {
+			color: var(--text);
+		}
+
+		label {
+			display: block;
+			margin: 4px 0;
+		}
+
+		/* вложенный чекбокс — уточнение к пункту выше */
+		label.sub {
+			margin-left: 20px;
+		}
+
+		label,
+		.hint,
+		small,
+		.muted {
+			color: var(--muted);
+		}
+
+		input[type="checkbox"],
+		input[type="radio"] {
+			accent-color: var(--accent);
+		}
+
+		input[type="text"],
+		textarea,
+		select {
+			background: var(--panel);
+			color: var(--text);
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			padding: 6px 8px;
+		}
+
+		input[type="text"]:focus,
+		textarea:focus {
+			outline: 2px solid var(--accent);
+			outline-offset: -1px;
+		}
+
+		button {
+			background: var(--panel);
+			color: var(--text);
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			padding: 6px 14px;
+			cursor: pointer;
+		}
+
+		button.primary,
+		button[type="submit"] {
+			background: var(--accent);
+			border-color: var(--accent);
+			color: var(--accent-text);
+		}
+
+		button:hover {
+			border-color: var(--accent);
+		}
+
+		button:disabled {
+			cursor: default;
+			border-color: var(--border);
+			/* перебивает border-color из :hover */
+		}
+
+		.rule-input {
+			width: 95%;
+		}
+
+		table {
+			border-collapse: collapse;
+			width: 100%;
+		}
+
+		th,
+		td {
+			border: 1px solid var(--border);
+			padding: 4px 8px;
+			text-align: left;
+		}
+
+		code {
+			background: var(--bg);
+			border: 1px solid var(--border);
+			border-radius: 3px;
+			padding: 1px 4px;
+		}
+
+		.status-ok {
+			color: var(--accent);
+		}
+
+		.status-err {
+			color: var(--danger);
+		}
+
+		#status {
+			margin-left: 8px;
+			vertical-align: middle;
+			display: inline-block;
+			max-width: 60%;
+		}
+
+		#status.has-title {
+			cursor: help;
+			border-bottom: 1px dashed currentColor;
+			padding-bottom: 1px;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="head">
+		<h1>RU AI Guard</h1>
+		<button id="theme" type="button" title="Переключить тему">◐ Тема: авто</button>
+	</div>
+
+	<fieldset>
+		<legend>Режим</legend>
+		<label><input type="radio" name="mode" value="warn"> Предупреждать перед отправкой</label>
+		<label><input type="radio" name="mode" value="auto"> Заменять автоматически</label>
+		<label><input type="radio" name="mode" value="off"> Выключено</label>
+	</fieldset>
+
+	<fieldset>
+		<legend>Что искать</legend>
+		<label><input type="checkbox" id="cat-phone"> Телефоны</label>
+		<label><input type="checkbox" id="cat-email"> Email</label>
+		<label><input type="checkbox" id="cat-card"> Номера карт (проверка по алгоритму Луна)</label>
+		<label><input type="checkbox" id="cat-key"> API-ключи, токены, JWT</label>
+		<label><input type="checkbox" id="cat-ip"> IP-адреса (публичные; 10.x, 192.168.x, 127.x и прочие локальные не трогаем)</label>
+		<label class="sub">
+			<input type="checkbox" id="opt-ipprivate"> Проверять и локальные IP (10.x, 172.16–31.x, 192.168.x, 127.x)</label>
+		<label><input type="checkbox" id="cat-address"> Адреса (ул., г., д., кв. и т. п.)</label>
+		<label><input type="checkbox" id="cat-name"> Имена (по списку популярных фамилий и имён + отчества)</label>
+		<label class="sub">
+			<input type="checkbox" id="cat-nameOnly"> Одиночные имена без ФИО (много ложных срабатываний)</label>
+		<label class="sub">
+			<input type="checkbox" id="opt-namecase"> Учитывать регистр (по умолчанию «иван», «Иван» и «ИВАН» находятся одинаково)</label>
+	</fieldset>
+
+	<fieldset>
+		<legend>Свои правила «что на что»</legend>
+		<table>
+			<thead>
+				<tr>
+					<th>Найти</th>
+					<th>Заменить на</th>
+					<th>Регулярка</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody id="rules"></tbody>
+		</table>
+		<p><button id="add" type="button">Добавить правило</button></p>
+		<p class="hint">Пример: найти «Иван Петрович», заменить на «Сосед».<br>Галочка «Регулярка» — для шаблонов вида <code>\+7\s?999</code>.</p>
+	</fieldset>
+
+	<button id="save" type="button">Сохранить</button><span id="status"></span>
+
+	<script src="../js/guard.js"></script>
+	<script src="../js/options.js"></script>
+</body>
+
+</html>
