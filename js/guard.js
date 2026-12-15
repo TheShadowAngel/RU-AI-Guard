@@ -1,15 +1,21 @@
 'use strict';
 
+// RU AI Guard — ядро поиска и маскирования.
+// Подключается и в контент-скрипте (content.js), и на страницах popup/options.
+// Словари data/first-names.js и data/last-names.js должны быть подключены ДО этого файла.
+//
 // Список допустимых режимов. Используется в normalize ниже и подключается
 // из js/options.js (там объявлен одноимённый дубль — менять синхронно).
 // js/popup.js не подключает этот файл, поэтому держит свой экземпляр
 // с комментарием-маячком.
+
 const MODES = ['warn', 'auto', 'off'];
 
 const DEFAULTS = {
 	mode: 'warn', // warn | auto | off
 	ipPrivate: false, // проверять и приватные IP (10.x, 192.168.x и т. п.)
 	nameCase: false, // точное совпадение регистра имён; по умолчанию «иван», «Иван» и «ИВАН» находятся одинаково
+	sites: [], // домены, где проверка выключена: 'example.com', '*.corp.ru'
 	cats: { name: true, phone: true, email: true, card: true, address: true, key: true, ip: true, nameOnly: false },
 	custom: [] // { find, replace, regex }
 };
@@ -122,6 +128,23 @@ function isPrivateIP(ip) {
 	if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return true;
 	if (p[0] === 169 && p[1] === 254) return true; // link-local
 	return false;
+}
+
+// Исключённые сайты. 'example.com' — домен и все поддомены;
+// '*.example.com' — только поддомены, сам домен проверяется.
+function isSiteExcluded(settings) {
+	if (!settings || !Array.isArray(settings.sites) || !settings.sites.length) return false;
+	const host = (location.hostname || '').toLowerCase();
+	if (!host) return false;
+	return settings.sites.some(raw => {
+		const p = String(raw).trim().toLowerCase()
+			.replace(/^https?:\/\//, '')
+			.replace(/^www\./, '')
+			.replace(/\/.*$/, '');
+		if (!p || p.startsWith('#')) return false;
+		if (p.startsWith('*.')) return host.endsWith('.' + p.slice(2));
+		return host === p || host.endsWith('.' + p);
+	});
 }
 
 function findGuard(text, settings) {

@@ -84,6 +84,44 @@ modeRadios.forEach(radio => {
 	radio.addEventListener('change', () => browser.storage.local.set({ mode: radio.value }));
 });
 
+// ---------- Исключённые сайты ----------
+
+// Кнопка-переключатель «не проверять на этом сайте».
+// sites хранится плоским ключом, как mode: попап перезаписывает только свой.
+// Прав tabs не нужно: хост сообщает контент-скрипт через 'whoami'.
+const siteBtn = document.getElementById('siteToggle');
+let siteHost = null;
+
+(async () => {
+	try {
+		const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+		const res = await browser.tabs.sendMessage(tab.id, { type: 'whoami' });
+		if (!res || !res.host) return;
+		siteHost = res.host;
+		const { sites } = await browser.storage.local.get('sites');
+		const excluded = Array.isArray(sites) && sites.includes(siteHost);
+		siteBtn.textContent = excluded ? 'Включить на этом сайте' : 'Не проверять на этом сайте';
+		siteBtn.hidden = false;
+	} catch (e) {
+		// служебная страница (about:*, новая вкладка) — контента нет,
+		// кнопка остаётся скрытой
+	}
+})();
+
+siteBtn.addEventListener('click', async () => {
+	if (!siteHost) return;
+	const { sites } = await browser.storage.local.get('sites');
+	const list = Array.isArray(sites) ? sites.slice() : [];
+	if (list.includes(siteHost)) {
+		list.splice(list.indexOf(siteHost), 1);
+		siteBtn.textContent = 'Не проверять на этом сайте';
+	} else {
+		list.push(siteHost);
+		siteBtn.textContent = 'Включить на этом сайте';
+	}
+	await browser.storage.local.set({ sites: list });
+});
+
 // ---------- Настройки ----------
 
 document.getElementById('opts').addEventListener('click', () => browser.runtime.openOptionsPage());

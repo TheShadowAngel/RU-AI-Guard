@@ -55,6 +55,7 @@ const els = {
 	cat: CATEGORY_KEYS.map(k => ({ k, el: document.getElementById('cat-' + k) })),
 	ipPrivate: document.getElementById('opt-ipprivate'),
 	nameCase: document.getElementById('opt-namecase'),
+	sites: document.getElementById('sites'),
 	rules: document.getElementById('rules'),
 	add: document.getElementById('add'),
 	save: document.getElementById('save'),
@@ -95,6 +96,11 @@ function applyForm(st) {
 	els.cat.forEach(({ k, el }) => { el.checked = st.cats[k] !== false; });
 	els.ipPrivate.checked = st.ipPrivate === true;
 	els.nameCase.checked = st.nameCase === true;
+	// Список исключённых сайтов — тоже свободный текст с возможным черновиком,
+	// поэтому заливаем только если пользователь прямо сейчас его не редактирует
+	if (document.activeElement !== els.sites) {
+		els.sites.value = (st.sites || []).join('\n');
+	}
 }
 
 // Один запрос на всё: и тема, и настройки. normalize приходит из js/guard.js —
@@ -119,7 +125,7 @@ browser.storage.local.get().then(s => {
 browser.storage.onChanged.addListener((changes, area) => {
 	if (area !== 'local') return;
 	if (changes.theme) renderTheme(changes.theme.newValue);
-	if (changes.mode || changes.cats || changes.ipPrivate || changes.nameCase) {
+	if (changes.mode || changes.cats || changes.ipPrivate || changes.nameCase || changes.sites) {
 		browser.storage.local.get().then(s => applyForm(normalize(s)));
 	}
 });
@@ -255,11 +261,16 @@ els.save.addEventListener('click', async () => {
 	}
 	const checkedMode = [...els.mode].find(r => r.checked);
 	const mode = checkedMode ? checkedMode.value : DEFAULTS.mode;
+	// sites — плоский ключ, как mode/cats: попап перезаписывает только свой,
+	// и чужие значения не затираются
 	await browser.storage.local.set({
 		mode,
 		cats: Object.fromEntries(els.cat.map(({ k, el }) => [k, el.checked])),
 		ipPrivate: els.ipPrivate.checked,
 		nameCase: els.nameCase.checked,
+		sites: els.sites.value.split('\n')
+			.map(x => x.trim())
+			.filter(x => x && !x.startsWith('#')),
 		custom: savedRules
 	});
 	setStatus('Сохранено ✓', 'status-ok');

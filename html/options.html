@@ -214,6 +214,10 @@
 			border-bottom: 1px dashed currentColor;
 			padding-bottom: 1px;
 		}
+
+		#sites {
+			width: 98%;
+		}
 	</style>
 </head>
 
@@ -245,6 +249,16 @@
 			<input type="checkbox" id="cat-nameOnly"> Одиночные имена без ФИО (много ложных срабатываний)</label>
 		<label class="sub">
 			<input type="checkbox" id="opt-namecase"> Учитывать регистр (по умолчанию «иван», «Иван» и «ИВАН» находятся одинаково)</label>
+	</fieldset>
+
+	<fieldset>
+		<legend>Не проверять на сайтах</legend>
+		<textarea id="sites" rows="5" spellcheck="false"></textarea>
+		<p class="hint">По одному домену в строке:
+			<code>example.com</code> покрывает домен и все поддомены.
+			<code>*.example.com</code> — только поддомены.
+			Пустые строки и строки с <code>#</code> игнорируются.
+		</p>
 	</fieldset>
 
 	<fieldset>

@@ -47,7 +47,9 @@ load().then(() => {
 
 // Перечитываем настройки только при реальном изменении настроек, а не при любом
 // обновлении storage (например, смена темы из попапа не должна рендерить все поля).
-const SETTINGS_KEYS = ['mode', 'cats', 'ipPrivate', 'nameCase', 'custom'];
+// sites — тоже настройка: добавили/убрали домен в списке исключений,
+// вкладки с ним затихают/оживают без перезагрузки.
+const SETTINGS_KEYS = ['mode', 'cats', 'ipPrivate', 'nameCase', 'custom', 'sites'];
 browser.storage.onChanged.addListener((changes, area) => {
 	if (area !== 'local') return;
 	if (!SETTINGS_KEYS.some(k => changes[k])) return;
@@ -143,6 +145,8 @@ function copyStyles(o, f) {
 function renderField(f) {
 	if (!f.isConnected) { fields.delete(f); removeOverlay(f); return; }
 	if (!settings) return;
+	// сайт из списка исключений: подсветки нет вообще
+	if (isSiteExcluded(settings)) { removeOverlay(f); return; }
 	const t = f.tagName === 'INPUT' ? (f.getAttribute('type') || 'text').toLowerCase() : null;
 	// email включён: оверлей нужен и там, автозаполнение браузера не мешает подсветке
 	const canOverlay = f.tagName === 'TEXTAREA' || ['text', 'search', 'url', 'email', 'tel'].includes(t);
@@ -286,6 +290,8 @@ function onKey(e) {
 	// строки, пока в поле есть находки. textarea без формы (SPA-чаты) — перехватываем.
 	if (f.tagName === 'TEXTAREA' && f.closest('form')) return;
 	if (!settings || settings.mode === 'off') return;
+	// сайт в исключениях: ведём себя как выключенное расширение
+	if (isSiteExcluded(settings)) return;
 	const matches = findGuard(getText(f), settings);
 	if (!matches.length) return;
 	if (settings.mode === 'auto') { applyTo(f, matches); return; }
@@ -306,6 +312,7 @@ function onKey(e) {
 function onSubmit(e) {
 	if (pass.submit) { pass.submit = false; return; }
 	if (!settings || settings.mode === 'off') return;
+	if (isSiteExcluded(settings)) return;
 	const { list, matches } = collectMatches(e.target);
 	if (!matches.length) return;
 	const submitter = e.submitter || null;
@@ -324,6 +331,7 @@ function onClick(e) {
 	if (target && target.closest('.ghi-bar')) return; // клики по нашей плашке не перехватываем
 	if (pass.click) { pass.click = false; return; }
 	if (!settings || settings.mode === 'off') return;
+	if (isSiteExcluded(settings)) return;
 	if (!target) return;
 	const btn = target.closest('button, input[type="submit"]');
 	if (!btn || !isSendButton(btn)) return;
@@ -400,7 +408,7 @@ function hideBar() {
 	if (activeBar) { activeBar.remove(); activeBar = null; document.removeEventListener('keydown', barEsc, true); }
 }
 
-// ---------- Проверка по правой кнопке ----------
+// ---------- Проверка по правой кнопке и запросы попапа ----------
 
 browser.runtime.onMessage.addListener((msg) => {
 	if (msg && msg.type === 'check') {
@@ -411,11 +419,18 @@ browser.runtime.onMessage.addListener((msg) => {
 		if (!isEditable(f)) f = document.activeElement;
 		runCheck(f);
 	}
+	// попап спрашивает, какой сайт открыт, — для кнопки «не проверять здесь»
+	if (msg && msg.type === 'whoami') return Promise.resolve({ host: location.hostname });
 });
 
 function runCheck(f) {
 	if (!isEditable(f)) {
 		makeBar('Поставьте курсор в поле ввода и попробуйте снова.', [['Закрыть', '', hideBar]]);
+		return;
+	}
+	// пользователь просил проверку явно — молчать было бы странно, объясняем
+	if (isSiteExcluded(settings)) {
+		makeBar('На этом сайте проверка отключена — уберите домен из списка исключений в настройках RU AI Guard.', [['Закрыть', '', hideBar]]);
 		return;
 	}
 	if (!settings || settings.mode === 'off') {
