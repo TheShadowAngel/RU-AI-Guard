@@ -55,6 +55,7 @@ const els = {
 	cat: CATEGORY_KEYS.map(k => ({ k, el: document.getElementById('cat-' + k) })),
 	ipPrivate: document.getElementById('opt-ipprivate'),
 	nameCase: document.getElementById('opt-namecase'),
+	skipAuth: document.getElementById('opt-skipauth'),
 	sites: document.getElementById('sites'),
 	rules: document.getElementById('rules'),
 	add: document.getElementById('add'),
@@ -96,6 +97,7 @@ function applyForm(st) {
 	els.cat.forEach(({ k, el }) => { el.checked = st.cats[k] !== false; });
 	els.ipPrivate.checked = st.ipPrivate === true;
 	els.nameCase.checked = st.nameCase === true;
+	els.skipAuth.checked = st.skipAuth !== false;
 	// Список исключённых сайтов — тоже свободный текст с возможным черновиком,
 	// поэтому заливаем только если пользователь прямо сейчас его не редактирует
 	if (document.activeElement !== els.sites) {
@@ -125,7 +127,7 @@ browser.storage.local.get().then(s => {
 browser.storage.onChanged.addListener((changes, area) => {
 	if (area !== 'local') return;
 	if (changes.theme) renderTheme(changes.theme.newValue);
-	if (changes.mode || changes.cats || changes.ipPrivate || changes.nameCase || changes.sites) {
+	if (changes.mode || changes.cats || changes.ipPrivate || changes.nameCase || changes.sites || changes.skipAuth) {
 		browser.storage.local.get().then(s => applyForm(normalize(s)));
 	}
 });
@@ -268,6 +270,7 @@ els.save.addEventListener('click', async () => {
 		cats: Object.fromEntries(els.cat.map(({ k, el }) => [k, el.checked])),
 		ipPrivate: els.ipPrivate.checked,
 		nameCase: els.nameCase.checked,
+		skipAuth: els.skipAuth.checked,
 		sites: els.sites.value.split('\n')
 			.map(x => x.trim())
 			.filter(x => x && !x.startsWith('#')),

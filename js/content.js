@@ -49,11 +49,17 @@ load().then(() => {
 // обновлении storage (например, смена темы из попапа не должна рендерить все поля).
 // sites — тоже настройка: добавили/убрали домен в списке исключений,
 // вкладки с ним затихают/оживают без перезагрузки.
-const SETTINGS_KEYS = ['mode', 'cats', 'ipPrivate', 'nameCase', 'custom', 'sites'];
+const SETTINGS_KEYS = ['mode', 'cats', 'ipPrivate', 'nameCase', 'custom', 'sites', 'skipAuth'];
 browser.storage.onChanged.addListener((changes, area) => {
 	if (area !== 'local') return;
 	if (!SETTINGS_KEYS.some(k => changes[k])) return;
-	load().then(() => fields.forEach(renderField));
+	load().then(() => {
+		// attachAll нужен наравне с рендером: поле авторизации, пропущенное при
+		// включённом skipAuth, в fields не состоит — после выключения галочки
+		// его надо не перерисовать, а присоединить заново
+		attachAll();
+		fields.forEach(renderField);
+	});
 });
 
 function isEditable(el) {
@@ -66,6 +72,18 @@ function isEditable(el) {
 	return el.isContentEditable === true;
 }
 
+// Поля авторизации: name/id совпадает с типовыми логиночными.
+// Регистр не важен (name="Email" и name="email" — одно и то же).
+// id проверяем наравне с name: на части сайтов логин задаётся только идентификатором.
+// Функция чистая — только «похоже ли поле на логиночное»;
+// решение «пропускать ли такие поля» (skipAuth) проверяется на местах вызова.
+const AUTH_FIELD_RE = /^(email|e-mail|login|log|user|username|account|tel|phone)$/i;
+
+function isAuthField(el) {
+	const key = (el.getAttribute('name') || el.getAttribute('id') || '').trim();
+	return !!key && AUTH_FIELD_RE.test(key);
+}
+
 const CE_SELECTOR = 'textarea, input, [contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]';
 
 function attachAll() {
@@ -75,6 +93,7 @@ function attachAll() {
 }
 
 function attach(el) {
+	if (settings.skipAuth && isAuthField(el)) return; // логин на форме входа не подсвечиваем
 	fields.add(el);
 	ro.observe(el);
 	el.addEventListener('input', () => requestAnimationFrame(() => renderField(el)));
@@ -271,7 +290,8 @@ function isSendButton(btn) {
 }
 
 function collectMatches(scope) {
-	const list = [...scope.querySelectorAll(CE_SELECTOR)].filter(isEditable);
+	const list = [...scope.querySelectorAll(CE_SELECTOR)]
+		.filter(el => isEditable(el) && !(settings.skipAuth && isAuthField(el)));
 	let all = [];
 	list.forEach(f => all = all.concat(findGuard(getText(f), settings)));
 	return { list, matches: all };
@@ -284,7 +304,7 @@ function onKey(e) {
 	// корейский и некоторые раскладки), а не отправляет сообщение — не перехватываем
 	if (e.isComposing || e.keyCode === 229) return;
 	const f = e.target;
-	if (!isEditable(f)) return;
+	if (!isEditable(f) || (settings.skipAuth && isAuthField(f))) return;
 	// В textarea внутри формы Enter нативно вставляет перенос строки, а не
 	// отправляет форму — перехватывать не нужно, иначе нельзя сделать перевод
 	// строки, пока в поле есть находки. textarea без формы (SPA-чаты) — перехватываем.
@@ -341,7 +361,8 @@ function onClick(e) {
 		({ list, matches } = collectMatches(form));
 	} else {
 		// Чат без формы: проверяем последнее активное поле ввода
-		const f = lastField && lastField.isConnected && isEditable(lastField) ? lastField : null;
+		const f = lastField && lastField.isConnected && isEditable(lastField)
+			&& !(settings.skipAuth && isAuthField(lastField)) ? lastField : null;
 		if (!f) return;
 		list = [f];
 		matches = findGuard(getText(f), settings);
@@ -429,6 +450,10 @@ function runCheck(f) {
 		return;
 	}
 	// пользователь просил проверку явно — молчать было бы странно, объясняем
+	if (settings.skipAuth && isAuthField(f)) {
+		makeBar('Это поле авторизации — RU AI Guard его не проверяет (можно изменить в настройках).', [['Закрыть', '', hideBar]]);
+		return;
+	}
 	if (isSiteExcluded(settings)) {
 		makeBar('На этом сайте проверка отключена — уберите домен из списка исключений в настройках RU AI Guard.', [['Закрыть', '', hideBar]]);
 		return;

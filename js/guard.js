@@ -15,6 +15,7 @@ const DEFAULTS = {
 	mode: 'warn', // warn | auto | off
 	ipPrivate: false, // проверять и приватные IP (10.x, 192.168.x и т. п.)
 	nameCase: false, // точное совпадение регистра имён; по умолчанию «иван», «Иван» и «ИВАН» находятся одинаково
+	skipAuth: true, // не проверять поля авторизации (логин/email на форме входа)
 	sites: [], // домены, где проверка выключена: 'example.com', '*.corp.ru'
 	cats: { name: true, phone: true, email: true, card: true, address: true, key: true, ip: true, nameOnly: false },
 	custom: [] // { find, replace, regex }
@@ -213,6 +214,7 @@ function normalize(s) {
 	s = Object.assign({}, DEFAULTS, s || {});
 	if (!MODES.includes(s.mode)) s.mode = DEFAULTS.mode;
 	if (typeof s.nameCase !== 'boolean') s.nameCase = DEFAULTS.nameCase;
+	s.skipAuth = s.skipAuth !== false;
 	s.cats = Object.assign({}, DEFAULTS.cats, (s && s.cats) || {});
 	s.custom = Array.isArray(s.custom) ? s.custom : [];
 	return s;
