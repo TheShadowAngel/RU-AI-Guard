@@ -7,14 +7,14 @@
 	"developer": {
 		"name": "Angel Lab"
 	},
-	"description": "Локально находит персональные данные в полях чата, подчёркивает их и маскирует перед отправкой.",
+	"description": "Локально находит персональные данные в полях ввода, подчёркивает их и маскирует перед отправкой.",
 	"permissions": [
 		"storage",
 		"menus"
 	],
 	"browser_specific_settings": {
 		"gecko": {
-			"id": "ai-guard@example.com",
+			"id": "ru-ai-guard@angel.lab",
 			"strict_min_version": "150.0",
 			"data_collection_permissions": {
 				"required": [
